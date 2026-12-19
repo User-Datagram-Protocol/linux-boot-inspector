@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <sys/utsname.h>
 #include <stdint.h>
+#include <string.h>
+
 
 // Add get_system_uptime() here
 double get_system_uptime(void)
@@ -22,6 +24,48 @@ if (fscanf(file, "%lf", &uptime) != 1)
 	fclose(file);
 	return uptime;
 
+}
+
+void get_memory_info(void)
+{
+	FILE *file = fopen("/proc/meminfo", "r");
+	
+		if (file == NULL)
+	{
+		perror("fopen");
+		return;
+	}
+
+	char line[256];
+
+	unsigned long total_memory = 0;
+	unsigned long available_memory = 0;
+	
+	while (fgets(line, sizeof(line), file) != NULL)
+{
+		
+	if (strncmp(line, "MemTotal:", 9) == 0)
+{
+
+	if (sscanf(line, "MemTotal: %lu kB", &total_memory) != 1)
+{
+    fprintf(stderr, "Failed to parse MemTotal\n");
+}
+
+}
+	if (strncmp(line, "MemAvailable:", 13) == 0)
+{
+	
+	if (sscanf(line, "MemAvailable: %lu kB", &available_memory) != 1)
+{
+    fprintf(stderr, "Failed to parse MemAvailable\n");
+}
+
+}
+}
+	fclose(file);
+	printf("Total Memory:     %lu kB\n", total_memory);
+	printf("Available Memory: %lu kB\n", available_memory);
 }
 int main(void)
 {
@@ -75,6 +119,8 @@ else
 	printf("Uptime:		unavailable\n");
 
 }
+	get_memory_info();
+
     return 0;
 }
 

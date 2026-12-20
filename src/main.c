@@ -64,9 +64,50 @@ void get_memory_info(void)
 }
 }
 	fclose(file);
-	printf("Total Memory:     %lu kB\n", total_memory);
-	printf("Available Memory: %lu kB\n", available_memory);
+	printf("Total Memory:	%.2f MB\n", total_memory / 1024.0);
+	printf("Available Memory:	%.2f  MB\n", total_memory / 1024.0);
 }
+
+void get_cpu_info(void)
+{
+
+	FILE *file = fopen("/proc/cpuinfo", "r");
+	if (file == NULL)
+
+	{
+		perror("fopen");
+		return;
+
+	
+	}
+
+char line[256];
+
+char cpu_model[128];
+
+while (fgets(line, sizeof(line), file) != NULL)
+{	
+
+	if (strncmp(line, "model name", 10) == 0)
+	{
+	
+         if (sscanf(line, "model name : %127[^\n]", cpu_model) == 1)
+			{
+		
+			printf("CPU: %s\n", cpu_model);
+	
+ 			break;			
+
+
+			}
+
+		}
+
+	}
+fclose(file);
+
+}
+
 int main(void)
 {
     struct utsname system_info;
@@ -120,7 +161,7 @@ else
 
 }
 	get_memory_info();
-
+	get_cpu_info();
     return 0;
 }
 

@@ -2,7 +2,8 @@
 #include <sys/utsname.h>
 #include <stdint.h>
 #include <string.h>
-
+#include <dirent.h>
+#include <ctype.h>
 
 // Add get_system_uptime() here
 double get_system_uptime(void)
@@ -108,6 +109,30 @@ fclose(file);
 
 }
 
+void get_process_info(void)
+{
+
+	DIR *dir = opendir("/proc");
+
+	if (dir == NULL) {
+		perror("Failed to open /proc");
+		return;
+	}
+	struct dirent *entry;
+
+	while ((entry = readdir(dir)) != NULL) {
+		
+	if (isdigit(entry->d_name[0])) {
+		printf("%s\n", entry->d_name);
+
+
+	}
+	}
+	
+	closedir(dir);	
+
+}
+
 int main(void)
 {
     struct utsname system_info;
@@ -162,6 +187,8 @@ else
 }
 	get_memory_info();
 	get_cpu_info();
-    return 0;
+    	get_process_info();
+
+	return 0;
 }
 
